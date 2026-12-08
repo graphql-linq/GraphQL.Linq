@@ -1,0 +1,21 @@
+{
+  "data": {
+    "productsConnection": {
+      "pageInfo": {
+        "hasNextPage": true,
+        "hasPreviousPage": true,
+        "startCursor": "2",
+        "endCursor": "3"
+      }
+    },
+    "firstPage": {
+      "pagination": {
+        "hasNextPage": true,
+        "hasPreviousPage": false,
+        "startCursor": "0",
+        "endCursor": "1"
+      },
+      "count": 6
+    }
+  }
+}
