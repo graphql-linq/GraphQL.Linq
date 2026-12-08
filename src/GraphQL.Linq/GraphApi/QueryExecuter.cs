@@ -132,13 +132,14 @@ public class QueryExecuter<TDbContext, TReturn>
     public virtual async Task<Connection<EfSource<TReturn>>> ExecuteConnectionAsync<TSource>(IResolveEfConnectionContext<TDbContext, TSource> connectionContext, IEfConnectionResolver<TDbContext, TReturn> resolver, IQueryable<TReturn> query)
     {
         resolver.ValidateArguments(connectionContext);
-        var needsCount = connectionContext.SubFields?.ContainsKey("totalCount") == true;
-        var needsItems = connectionContext.SubFields?.ContainsKey("edges") == true || connectionContext.SubFields?.ContainsKey("items") == true;
+        var selectedFields = connectionContext.SubFields?.Values;
+        var needsCount = selectedFields?.Any(field => field.FieldType.Name == "totalCount") == true;
+        var needsPage = selectedFields?.Any(field => field.FieldType.Name is "edges" or "items" or "pageInfo") == true;
         var usesCursorExpression = resolver.GetCursorExpression(connectionContext) != null;
         //prep count function
         Task<int> countFunc() => resolver.CountQueryable(connectionContext, query);
 
-        if (needsItems) {
+        if (needsPage) {
             //filter query with Skip/Take/etc
             var filteredQuery = resolver.FilterQueryable(connectionContext, query);
             //get proper fields

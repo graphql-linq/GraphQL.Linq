@@ -447,6 +447,33 @@ public class QueryGraphTypeTests : QueryTestBase
     }
 
     [TestMethod]
+    public async Task EfQueryConnectionField_PageInfoWithoutItems()
+    {
+        var json = await ExecuteQueryAsync("""
+            {
+                productsConnection(first: 2, after: "1") {
+                    pageInfo {
+                        hasNextPage
+                        hasPreviousPage
+                        startCursor
+                        endCursor
+                    }
+                }
+                firstPage: productsConnection(first: 2) {
+                    pagination: pageInfo {
+                        hasNextPage
+                        hasPreviousPage
+                        startCursor
+                        endCursor
+                    }
+                    count: totalCount
+                }
+            }
+            """);
+        json.ShouldMatchApproved();
+    }
+
+    [TestMethod]
     public async Task EfQueryConnectionField_EdgesAndItems()
     {
         ExpectFailure = true;
